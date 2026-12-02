@@ -194,11 +194,15 @@ h1, h2, h3, h4 {
   align-items: center;
   justify-content: space-between;
   height: 76px;
-  gap: var(--sp-3);
+  gap: var(--sp-2);
+}
+
+.brand-logo {
+  flex-shrink: 0;
 }
 
 .brand-logo img {
-  height: 40px;
+  height: 38px;
   width: auto;
   object-fit: contain;
 }
@@ -214,17 +218,18 @@ h1, h2, h3, h4 {
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 6px;
+  gap: 2px;
 }
 
 .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  gap: 5px;
+  padding: 8px 12px;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
+  white-space: nowrap;
   color: var(--text-dark);
   background: transparent;
   border: none;
@@ -361,7 +366,15 @@ h1, h2, h3, h4 {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.header-actions .btn,
+.header-actions .btn-pill-outline {
+  white-space: nowrap;
+  padding: 9px 18px;
+  font-size: 0.875rem;
 }
 
 .mobile-menu-toggle {
@@ -1289,9 +1302,10 @@ h1, h2, h3, h4 {
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
-@media (max-width: 1024px) {
+@media (max-width: 1080px) {
   .primary-nav,
-  .header-actions .btn {
+  .header-actions .btn,
+  .header-actions .btn-pill-outline {
     display: none;
   }
   .mobile-menu-toggle {
