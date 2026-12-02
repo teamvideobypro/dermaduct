@@ -83,138 +83,49 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ---------------------------------------------------------
-     3. PRODUCT FILTER PILLS (Bento Grid)
+     3. INDUSTRIES ACCORDION + IMAGE BLOCK (Squarespace Split)
      --------------------------------------------------------- */
-  const filterPills = document.querySelectorAll('.filter-pill');
-  const productCards = document.querySelectorAll('#productsGrid .bento-card');
-
-  filterPills.forEach((pill) => {
-    pill.addEventListener('click', () => {
-      filterPills.forEach((p) => p.classList.remove('active'));
-      pill.classList.add('active');
-      const filter = pill.dataset.filter;
-
-      productCards.forEach((card) => {
-        const cats = (card.dataset.category || '').split(' ');
-        if (filter === 'all' || cats.includes(filter)) {
-          card.classList.remove('is-hidden');
-        } else {
-          card.classList.add('is-hidden');
-        }
-      });
-    });
-  });
-
-  /* ---------------------------------------------------------
-     4. INDUSTRIES & APPLICATIONS (4-Col Cards + Prev/Next)
-     --------------------------------------------------------- */
-  const INDUSTRY_DATA = {
+  const INDUSTRY_IMAGES = {
     healthcare: {
-      badge: 'Healthcare & Hospitals',
-      label: 'Healthcare',
-      title: 'High-IAQ, Fiber-Free Air Distribution for Clinical Facilities',
-      desc: 'Hospitals and medical campuses demand zero fiber migration, strict air leakage control, and uninterrupted rooftop reliability. Thermaduct’s aluminum interior lining and closed-cell phenolic core eliminate fiberglass erosion into critical care airstreams.',
-      bullets: [
-        'Fiber-free aluminum interior surface supports strict IAQ protocols',
-        'Low-leakage SMACNA phenolic construction reduces fan energy',
-        'Lightweight rooftop runs simplify hospital expansion retrofits'
-      ],
-      img: 'assets/industry-healthcare.jpg',
+      src: 'assets/industry-healthcare.jpg',
       alt: 'Thermaduct Healthcare HVAC Installation'
     },
     education: {
-      badge: 'K-12 & Higher Education',
-      label: 'Education',
-      title: 'Energy-Code Compliant Ductwork Built for Campus Budgets',
-      desc: 'From university science buildings to high school natatoriums, Thermaduct delivers R-8 to R-24 thermal performance and rapid summer-break installation without heavy crane or structural steel upgrades.',
-      bullets: [
-        'Exceeds IECC & ASHRAE 90.1 exterior R-value requirements',
-        'Faster single-pass install meets tight academic construction schedules',
-        'Corrosion-resistant cladding withstands natatorium & coastal air'
-      ],
-      img: 'assets/industry-education.jpg',
+      src: 'assets/industry-education.jpg',
       alt: 'University Campus Thermaduct Rooftop Ductwork'
     },
     commercial: {
-      badge: 'Commercial & Office Buildings',
-      label: 'Commercial',
-      title: 'Paintable Exposed Interiors & Clean Rooftop Profiles',
-      desc: 'InspiralR® and Floval® indoor systems offer architects a smooth, paintable exposed-ceiling aesthetic while Thermaduct® outdoor systems keep rooftop footprints organized and energy-efficient.',
-      bullets: [
-        'Floval® flat-oval profile fits tight floor-to-floor plenums',
-        'Over 70% lighter than wrapped metal—no oversized trapeze hangers',
-        'Proven in multi-story offices (57,000+ sq. ft. installations)'
-      ],
-      img: 'assets/industry-commercial.jpg',
+      src: 'assets/industry-commercial.jpg',
       alt: 'Commercial Indoor Exposed Ductwork'
     },
     industrial: {
-      badge: 'Industrial, Pharma & Food Processing',
-      label: 'Industrial',
-      title: 'Low-Embodied-Carbon & Moisture-Resistant Air Systems',
-      desc: 'Pharmaceutical, manufacturing, and food processing facilities rely on Thermaround® and Thermaduct® to slash embodied carbon versus rolled steel while resisting moisture, condensation, and demanding rooftop weather.',
-      bullets: [
-        'Lower embodied carbon compared to galvanized steel + fiberglass',
-        'Closed-cell phenolic core resists moisture and mold growth',
-        'Airtruss® patented reinforcement handles demanding wind & snow loads'
-      ],
-      img: 'assets/case-pharma.jpg',
+      src: 'assets/case-pharma.jpg',
       alt: 'Massachusetts Pharmaceutical Facility Thermaround Installation'
     }
   };
 
-  const indCards = Array.from(document.querySelectorAll('.ind-card'));
-  const indBadge = document.getElementById('indBadge');
-  const indTitle = document.getElementById('indTitle');
-  const indDesc = document.getElementById('indDesc');
-  const indBullets = document.getElementById('indBullets');
+  const accItems = Array.from(document.querySelectorAll('#indAccordion .sq-acc-item'));
   const indImage = document.getElementById('indImage');
-  const indSubmittalLink = document.getElementById('indSubmittalLink');
-  const indPrevBtn = document.getElementById('indPrevBtn');
-  const indNextBtn = document.getElementById('indNextBtn');
 
-  function activateIndustry(index) {
-    const card = indCards[index];
-    if (!card) return;
-    indCards.forEach((c) => {
-      c.classList.remove('active');
-      c.setAttribute('aria-selected', 'false');
+  accItems.forEach((item) => {
+    const trigger = item.querySelector('.sq-acc-trigger');
+    trigger?.addEventListener('click', () => {
+      accItems.forEach((other) => {
+        const isTarget = other === item;
+        other.classList.toggle('is-open', isTarget);
+        other.querySelector('.sq-acc-trigger')?.setAttribute('aria-expanded', String(isTarget));
+      });
+
+      const imgInfo = INDUSTRY_IMAGES[item.dataset.industry];
+      if (imgInfo && indImage) {
+        indImage.src = imgInfo.src;
+        indImage.alt = imgInfo.alt;
+      }
     });
-    card.classList.add('active');
-    card.setAttribute('aria-selected', 'true');
-
-    const data = INDUSTRY_DATA[card.dataset.industry];
-    if (!data) return;
-    indBadge.textContent = data.badge;
-    indTitle.textContent = data.title;
-    indDesc.textContent = data.desc;
-    indBullets.innerHTML = data.bullets.map((b) => `<li>${b}</li>`).join('');
-    indImage.src = data.img;
-    indImage.alt = data.alt;
-    if (indSubmittalLink) {
-      indSubmittalLink.textContent = `View ${data.label} Submittals`;
-    }
-  }
-
-  indCards.forEach((card, idx) => {
-    card.addEventListener('click', () => activateIndustry(idx));
   });
 
-  if (indPrevBtn && indNextBtn && indCards.length) {
-    indPrevBtn.addEventListener('click', () => {
-      const current = indCards.findIndex((c) => c.classList.contains('active'));
-      const prev = (current - 1 + indCards.length) % indCards.length;
-      activateIndustry(prev);
-    });
-    indNextBtn.addEventListener('click', () => {
-      const current = indCards.findIndex((c) => c.classList.contains('active'));
-      const next = (current + 1) % indCards.length;
-      activateIndustry(next);
-    });
-  }
-
   /* ---------------------------------------------------------
-     5. MODALS (Quote Request & Product Spec Preview)
+     4. MODALS (Quote Request & Product Spec Preview)
      --------------------------------------------------------- */
   const quoteModal = document.getElementById('quoteModal');
   const specModal = document.getElementById('specModal');
@@ -354,178 +265,4 @@ document.addEventListener('DOMContentLoaded', () => {
     quoteForm.hidden = true;
     quoteSuccess.hidden = false;
   });
-
-  /* ---------------------------------------------------------
-     6. THERMATUFF® INTERACTIVE 3D DUCT LINER INSTALLATION
-     --------------------------------------------------------- */
-  const TT_STEPS = [
-    {
-      step: 1,
-      text: 'Insert the factory-notched Side A phenolic liner panels into the top and bottom interior walls of the galvanized sheet metal duct—no adhesives or spray glues required.'
-    },
-    {
-      step: 2,
-      text: 'Slide the Side B left and right phenolic liner panels into place so they lock tightly into the factory-cut Side A notches for a continuous thermal barrier.'
-    },
-    {
-      step: 3,
-      text: 'Snap the blue Tuff-Lock™ mechanical retention clips onto the Side B panels to lock the insulation firmly against the sheet metal without weld pins or glues.'
-    },
-    {
-      step: 4,
-      text: 'Apply UL 181 listed aluminum foil tape smoothly over the Tuff-Lock™ clips and all exposed phenolic panel edges to create a continuous vapor-sealed aluminum surface.'
-    },
-    {
-      step: 5,
-      text: 'Install the internal blue Airtruss™ retention rods across the duct interior to reinforce the liner against high-velocity airflow and positive/negative static pressure.'
-    },
-    {
-      step: 6,
-      text: 'Apply HVAC duct sealant along all four interior corners to complete an airtight, ASTM E84 25/50 compliant, fiber-free aluminum airstream.'
-    }
-  ];
-
-  const ttViewport = document.getElementById('ttViewport');
-  const tt3dScene = document.getElementById('tt3dScene');
-  const ttDetailCallout = document.getElementById('ttDetailCallout');
-  const ttInfoStep = document.getElementById('ttInfoStep');
-  const ttInfoText = document.getElementById('ttInfoText');
-  const ttStepBtns = Array.from(document.querySelectorAll('.tt-step-btn'));
-  const ttTicks = Array.from(document.querySelectorAll('.tt-tick'));
-  const ttScrubberFill = document.getElementById('ttScrubberFill');
-  const ttPlayBtn = document.getElementById('ttPlayBtn');
-  const ttPlayIcon = document.getElementById('ttPlayIcon');
-  const ttPlayLabel = document.getElementById('ttPlayLabel');
-  const ttNextBtn = document.getElementById('ttNextBtn');
-  const ttResetBtn = document.getElementById('ttResetBtn');
-
-  let ttCurrentStep = 1;
-  let ttTimer = null;
-
-  function setTtStep(stepNum) {
-    ttCurrentStep = Math.max(1, Math.min(6, Number(stepNum)));
-    if (ttViewport) ttViewport.setAttribute('data-step', String(ttCurrentStep));
-
-    // Update step buttons
-    ttStepBtns.forEach((btn) => {
-      const s = Number(btn.dataset.step);
-      btn.classList.toggle('active', s === ttCurrentStep);
-      btn.classList.toggle('is-done', s < ttCurrentStep);
-    });
-
-    // Update scrubber ticks & progress bar
-    ttTicks.forEach((tick) => {
-      const s = Number(tick.dataset.step);
-      tick.classList.toggle('active', s === ttCurrentStep);
-      tick.classList.toggle('is-done', s < ttCurrentStep);
-    });
-    if (ttScrubberFill) {
-      ttScrubberFill.style.width = `${((ttCurrentStep - 1) / 5) * 100}%`;
-    }
-
-    // Update info box
-    const info = TT_STEPS[ttCurrentStep - 1];
-    if (info && ttInfoStep && ttInfoText) {
-      ttInfoStep.textContent = `STEP ${info.step}`;
-      ttInfoText.textContent = info.text;
-    }
-
-    // Show zoomed-in Tuff-Lock Detail Callout on Step 3+
-    if (ttDetailCallout) {
-      const showDetail = ttCurrentStep >= 3;
-      ttDetailCallout.classList.toggle('is-visible', showDetail);
-      ttDetailCallout.setAttribute('aria-hidden', String(!showDetail));
-    }
-  }
-
-  function stopTtAutoplay() {
-    if (ttTimer) {
-      clearInterval(ttTimer);
-      ttTimer = null;
-    }
-    if (ttPlayBtn && ttPlayIcon && ttPlayLabel) {
-      ttPlayBtn.classList.remove('is-playing');
-      ttPlayIcon.innerHTML = '&#9654;';
-      ttPlayLabel.textContent = 'Play';
-    }
-  }
-
-  function startTtAutoplay() {
-    stopTtAutoplay();
-    if (ttPlayBtn && ttPlayIcon && ttPlayLabel) {
-      ttPlayBtn.classList.add('is-playing');
-      ttPlayIcon.innerHTML = '&#10074;&#10074;';
-      ttPlayLabel.textContent = 'Pause';
-    }
-    ttTimer = setInterval(() => {
-      const next = ttCurrentStep >= 6 ? 1 : ttCurrentStep + 1;
-      setTtStep(next);
-    }, 3000);
-  }
-
-  ttStepBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      stopTtAutoplay();
-      setTtStep(Number(btn.dataset.step));
-    });
-  });
-
-  ttTicks.forEach((tick) => {
-    tick.addEventListener('click', () => {
-      stopTtAutoplay();
-      setTtStep(Number(tick.dataset.step));
-    });
-  });
-
-  ttPlayBtn?.addEventListener('click', () => {
-    if (ttTimer) stopTtAutoplay();
-    else startTtAutoplay();
-  });
-
-  ttNextBtn?.addEventListener('click', () => {
-    stopTtAutoplay();
-    const next = ttCurrentStep >= 6 ? 1 : ttCurrentStep + 1;
-    setTtStep(next);
-  });
-
-  // Interactive drag-to-tilt 3D viewport
-  let isDragging3d = false;
-  let startX = 0;
-  let startY = 0;
-  let rotX = 0;
-  let rotY = 0;
-
-  if (ttViewport && tt3dScene) {
-    ttViewport.addEventListener('pointerdown', (e) => {
-      isDragging3d = true;
-      startX = e.clientX;
-      startY = e.clientY;
-      ttViewport.setPointerCapture(e.pointerId);
-    });
-
-    ttViewport.addEventListener('pointermove', (e) => {
-      if (!isDragging3d) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      startX = e.clientX;
-      startY = e.clientY;
-      rotY = Math.max(-20, Math.min(20, rotY + dx * 0.25));
-      rotX = Math.max(-14, Math.min(14, rotX - dy * 0.25));
-      tt3dScene.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
-    });
-
-    const endDrag = () => { isDragging3d = false; };
-    ttViewport.addEventListener('pointerup', endDrag);
-    ttViewport.addEventListener('pointercancel', endDrag);
-  }
-
-  ttResetBtn?.addEventListener('click', () => {
-    stopTtAutoplay();
-    rotX = 0;
-    rotY = 0;
-    if (tt3dScene) tt3dScene.style.transform = 'rotateX(0deg) rotateY(0deg)';
-    setTtStep(1);
-  });
-
-  setTtStep(1);
 });
